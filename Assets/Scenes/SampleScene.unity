@@ -679,8 +679,8 @@ MonoBehaviour:
   bandRenderer: {fileID: 1405032620}
   width: 512
   height: 32
-  spread: 0.202
-  stepsPerFrame: 160
+  spread: 0.2
+  stepsPerFrame: 10
   heatPoint: {x: 60, y: 16}
   heatRadius: 6
   heatPower: 0.05
