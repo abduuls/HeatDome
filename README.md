@@ -7,7 +7,7 @@ You stand inside a mosque-style dome in VR. An Arabic inscription, **الخط ا
 
 The frost is driven by a **real heat-diffusion simulation running on the GPU** (a Unity compute shader), not by a painted mask.
 
-**Video:** <!-- TODO: link to the 1–2 minute video -->
+**Video:** [<!-- TODO: link to the 1–2 minute video -->](https://www.youtube.com/watch?v=BNGp6rSLxZo)
 
 ---
 
