@@ -1,0 +1,52 @@
+#pragma kernel Init
+#pragma kernel Step
+
+RWTexture2D<float4> Result;   // sheet we WRITE on
+Texture2D<float4> Source;     // sheet we READ from
+int Width;
+int Height;
+float Spread;                 // how fast heat spreads (must be 0.25 or less!)
+float2 HeatPoint;   // where the heater is (in grid squares)
+float HeatRadius;   // how big the heater is
+float HeatPower;    // how much heat it adds per step
+float Cooling;      // how fast everything cools back down
+
+// Start: everything cold, one hot spot in the middle
+[numthreads(8,8,1)]
+void Init (uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)Width || id.y >= (uint)Height) return;
+    float2 d = float2((int)id.x - Width / 2, (int)id.y - Height / 2);
+    float hot = (dot(d, d) < 16.0) ? 1.0 : 0.0;   // circle, radius 4 squares
+    Result[id.xy] = float4(hot, hot, hot, 1);
+}
+
+// One step of heat spreading
+[numthreads(8,8,1)]
+void Step (uint3 id : SV_DispatchThreadID)
+{
+    if (id.x >= (uint)Width || id.y >= (uint)Height) return;
+    int x = id.x;
+    int y = id.y;
+
+    int left  = (x - 1 + Width) % Width;   // around the dome: wrap, no edge
+    int right = (x + 1) % Width;
+    int down  = max(y - 1, 0);             // bottom edge: stop
+    int up    = min(y + 1, Height - 1);    // top edge: stop
+
+    float T   = Source[int2(x, y)].r;
+    float sum = Source[int2(left, y)].r + Source[int2(right, y)].r
+              + Source[int2(x, down)].r + Source[int2(x, up)].r;
+
+    // become a bit more like the neighbours
+    float newT = T + Spread * (sum - 4.0 * T);
+        // heater: add heat near HeatPoint
+    float2 d = float2(x, y) - HeatPoint;
+    d.x -= Width * round(d.x / Width);     // shortest way around the dome
+    if (dot(d, d) < HeatRadius * HeatRadius) newT += HeatPower;
+
+    // everything slowly cools back down (frost grows back)
+    newT -= Cooling * newT;
+    newT = min(newT, 1.0);
+    Result[id.xy] = float4(newT, newT, newT, 1);
+}
